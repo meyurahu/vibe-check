@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vibe Check | Music Edition 🎀</title>
+    <link rel="icon" type="image/png" href="logo.png?v=1">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-start: #ffefff;
+            --bg-end: #e0f2fe;
+            --girly-pink: #ff85a2;
+            --soft-pink: #fff0f3;
+            --main-text: #4a4a4a;
+            --glass: rgba(255, 255, 255, 0.7);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+
+        body {
+            background: linear-gradient(135deg, var(--bg-start) 0%, var(--bg-end) 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 40px 20px;
+            color: var(--main-text);
+            overflow-x: hidden;
+        }
+
+        /* --- GARANTİ GÖRÜNEN PİKSEL SÜSLER --- */
+        .pixel-decor {
+            position: fixed;
+            z-index: -1;
+            pointer-events: none;
+            opacity: 0.8;
+            font-size: 50px;
+        }
+        .cat-left { top: 15%; left: 3%; }
+        .cat-right { bottom: 15%; right: 3%; }
+        .paw-print { position: fixed; font-size: 25px; opacity: 0.4; z-index: -1; color: var(--girly-pink); }
+
+        .container {
+            background: var(--glass);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border: 2px solid white;
+            border-radius: 50px;
+            width: 100%;
+            max-width: 900px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(255, 182, 193, 0.3);
+            text-align: center;
+            position: relative;
+        }
+
+        h1 { font-size: 2.2rem; font-weight: 600; margin-bottom: 10px; color: #ff758f; }
+        .subtitle { font-size: 0.9rem; opacity: 0.7; margin-bottom: 20px; }
+
+        /* ARAMA ÇUBUĞU STİLİ */
+        .search-container {
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: center;
+        }
+        .search-input {
+            width: 80%;
+            max-width: 400px;
+            padding: 12px 20px;
+            border-radius: 25px;
+            border: 2px solid #fff;
+            background: rgba(255, 255, 255, 0.5);
+            outline: none;
+            font-family: 'Poppins', sans-serif;
+            color: var(--main-text);
+            transition: 0.3s;
+            box-shadow: 0 4px 15px rgba(255, 133, 162, 0.05);
+        }
+        .search-input:focus {
+            border-color: var(--girly-pink);
+            background: #fff;
+            box-shadow: 0 4px 15px rgba(255, 133, 162, 0.15);
+        }
+
+        .filter-nav {
+            position: sticky; top: 0; background: rgba(255,255,255,0.95);
+            padding: 15px 5px; z-index: 100; display: flex; gap: 8px;
+            overflow-x: auto; margin-bottom: 25px; border-radius: 30px;
+            justify-content: center; scrollbar-width: none;
+        }
+        .filter-nav::-webkit-scrollbar { display: none; }
+
+        .filter-btn {
+            padding: 8px 18px; background: white; border: none; border-radius: 20px;
+            cursor: pointer; font-size: 0.8rem; font-weight: 600; color: var(--girly-pink);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05); transition: 0.3s;
+        }
+        .filter-btn.active { background: var(--girly-pink); color: white; }
+
+        .artist-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+            gap: 12px; margin-bottom: 30px; max-height: 450px; overflow-y: auto; padding: 10px;
+        }
+        .artist-grid::-webkit-scrollbar { width: 4px; }
+        .artist-grid::-webkit-scrollbar-thumb { background: #ffccd5; border-radius: 10px; }
+
+        .artist-item {
+            background: white; padding: 12px; border-radius: 20px; font-size: 0.8rem;
+            cursor: pointer; border: 2px solid transparent; 
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            user-select: none;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+        }
+
+        .artist-item:hover {
+            transform: scale(1.08);
+            background-color: var(--soft-pink);
+            border-color: #ffccd5;
+            box-shadow: 0 5px 15px rgba(255, 133, 162, 0.15);
+        }
+
+        .artist-item.selected {
+            background: var(--soft-pink);
+            border-color: var(--girly-pink);
+            color: #ff477e;
+            font-weight: 600;
+            transform: scale(1.05);
+        }
+
+        .footer-bar {
+            position: sticky; bottom: -10px; background: white; padding: 15px 25px;
+            border-radius: 30px; display: flex; justify-content: space-between; align-items: center;
+            box-shadow: 0 -5px 20px rgba(0,0,0,0.05);
+        }
+
+        .btn-analyze {
+            background: var(--girly-pink); color: white; padding: 12px 35px;
+            border-radius: 50px; border: none; cursor: pointer; font-weight: 600;
+        }
+        .btn-analyze:disabled { opacity: 0.4; cursor: not-allowed; }
+
+        #result-view { display: none; animation: fadeIn 0.8s ease; }
+        .mood-box {
+            width: 100%; max-width: 500px; height: 320px; margin: 0 auto 20px;
+            border-radius: 30px; overflow: hidden; border: 8px solid white;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        .mood-box img { width: 100%; height: 100%; object-fit: cover; }
+        .aura-dot { width: 80px; height: 80px; border-radius: 50%; margin: 0 auto 15px; filter: blur(20px); }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <div class="pixel-decor cat-left">🐱</div>
+    <div class="pixel-decor cat-right">🐈</div>
+    <div class="paw-print" style="top:30%; right:15%;">🐾</div>
+    <div class="paw-print" style="bottom:25%; left:12%;">🐾</div>
+
+    <div class="container">
+        <div id="main-view">
+            <h1>Müzik Ruhunun Rengi</h1>
+            <p class="subtitle">Müzik zevkin, ruhunun yansımasıdır. Senin auran hangisi? 🎀</p>
+            
+            <div class="search-container">
+                <input type="text" id="search-input" class="search-input" placeholder="Sanatçı ara... ✨" oninput="handleSearch()">
+            </div>
+
+            <div class="filter-nav" id="filters"></div>
+            <div class="artist-grid" id="grid"></div>
+            <div class="footer-bar">
+                <span id="stat" style="font-weight: 600; color: #ff758f;">0 Seçildi</span>
+                <button class="btn-analyze" id="go-btn" disabled onclick="process()">Analiz Et ✨</button>
+            </div>
+        </div>
+
+        <div id="result-view">
+            <div class="mood-box"><img id="mood-img" src="" alt="Aura Mood"></div>
+            <h2 id="res-title" style="color: #ff758f; margin-bottom: 5px;">Sonuç</h2>
+            <div class="aura-dot" id="aura"></div>
+            <p id="res-desc" style="line-height: 1.6; color: #555; padding: 0 15px;"></p>
+            <button class="btn-analyze" style="margin-top:20px;" onclick="location.reload()">Tekrar Dene 🕊️</button>
+        </div>
+    </div>
+
+    <script>
+        const library = [
+            // TR POP
+            { n: 'Sezen Aksu', g: 'TR Pop' }, { n: 'Mabel Matiz', g: 'TR Pop' }, { n: 'Tarkan', g: 'TR Pop' },
+            { n: 'Gülşen', g: 'TR Pop' }, { n: 'Sertab Erener', g: 'TR Pop' }, { n: 'Hadise', g: 'TR Pop' },
+            { n: 'Edis', g: 'TR Pop' }, { n: 'Zeynep Bastık', g: 'TR Pop' }, { n: 'Simge', g: 'TR Pop' },
+            { n: 'Hande Yener', g: 'TR Pop' }, { n: 'Kenan Doğulu', g: 'TR Pop' }, { n: 'Nil Karaibrahimgil', g: 'TR Pop' },
+            { n: 'Yalın', g: 'TR Pop' }, { n: 'Aleyna Tilki', g: 'TR Pop' }, { n: 'Murat Boz', g: 'TR Pop' },
+            { n: 'Ajda Pekkan', g: 'TR Pop' }, { n: 'Nazlan Öncel', g: 'TR Pop' }, { n: 'Göksel', g: 'TR Pop' },
+            { n: 'İrem Derici', g: 'TR Pop' }, { n: 'Soner Sarıkabadayı', g: 'TR Pop' }, { n: 'Berkay', g: 'TR Pop' },
+            { n: 'Merve Özbey', g: 'TR Pop' }, { n: 'Oğuzhan Koç', g: 'TR Pop' }, { n: 'Derya Uluğ', g: 'TR Pop' },
+            { n: 'Ece Seçkin', g: 'TR Pop' }, { n: 'Buray', g: 'TR Pop' }, { n: 'Gökhan Türkmen', g: 'TR Pop' },
+            { n: 'Emre Aydın', g: 'TR Pop' }, { n: 'Sıla', g: 'TR Pop' }, { n: 'Bengü', g: 'TR Pop' },
+            { n: 'Mustafa Sandal', g: 'TR Pop' }, { n: 'Yıldız Tilbe', g: 'TR Pop' }, { n: 'İlyas Yalçıntaş', g: 'TR Pop' }, { n: 'Aydilge', g: 'TR Pop' }, { n: 'Atiye', g: 'TR Pop' },
+
+            // ARABESK
+            { n: 'Müslüm Gürses', g: 'Arabesk' }, { n: 'Bergen', g: 'Arabesk' }, { n: 'İbrahim Tatlıses', g: 'Arabesk' },
+            { n: 'Azer Bülbül', g: 'Arabesk' }, { n: 'Ebru Gündeş', g: 'Arabesk' }, { n: 'Sibel Can', g: 'Arabesk' },
+            { n: 'Cengiz Kurtoğlu', g: 'Arabesk' }, { n: 'Haktan', g: 'Arabesk' }, { n: 'Ferdi Tayfur', g: 'Arabesk' },
+            { n: 'Kamuran Akkor', g: 'Arabesk' }, { n: 'Gülden Karaböcek', g: 'Arabesk' }, { n: 'Bülent Ersoy', g: 'Arabesk' },
+            { n: 'Orhan Gencebay', g: 'Arabesk' }, { n: 'Mahsun Kırmızıgül', g: 'Arabesk' }, { n: 'Serkan Kaya', g: 'Arabesk' },
+            { n: 'Kibariye', g: 'Arabesk' }, { n: 'Linet', g: 'Arabesk' }, { n: 'Hakan Altun', g: 'Arabesk' },
+
+            // RAP / TRAP
+            { n: 'Ezhel', g: 'Rap' }, { n: 'Uzi', g: 'Rap' }, { n: 'Çakal', g: 'Rap' },
+            { n: 'Motive', g: 'Rap' }, { n: 'Lvbel C5', g: 'Rap' }, { n: 'Blok3', g: 'Rap' },
+            { n: 'Güneş', g: 'Rap' }, { n: 'Lil Zey', g: 'Rap' }, { n: 'Ceza', g: 'Rap' },
+            { n: 'Sagopa Kajmer', g: 'Rap' }, { n: 'Sefo', g: 'Rap' }, { n: 'BEGE', g: 'Rap' },
+            { n: 'Şehinşah', g: 'Rap' }, { n: 'Khontkar', g: 'Rap' }, { n: 'Anıl Piyancı', g: 'Rap' },
+            { n: 'Gazapizm', g: 'Rap' }, { n: 'Norm Ender', g: 'Rap' }, { n: 'Ben Fero', g: 'Rap' },
+            { n: 'Murda', g: 'Rap' }, { n: 'Mero', g: 'Rap' }, { n: 'No.1', g: 'Rap' },
+            { n: 'Heijan', g: 'Rap' }, { n: 'Patron', g: 'Rap' }, { n: 'Server Uraz', g: 'Rap' },
+
+            // ROCK / ANADOLU ROCK
+            { n: 'Duman', g: 'Rock' }, { n: 'Mor ve Ötesi', g: 'Rock' }, { n: 'maNga', g: 'Rock' },
+            { n: 'Adamlar', g: 'Rock' }, { n: 'Pinhani', g: 'Rock' }, { n: 'Barış Manço', g: 'Rock' },
+            { n: 'Cem Karaca', g: 'Rock' }, { n: 'Erkin Koray', g: 'Rock' }, { n: 'Teoman', g: 'Rock' },
+            { n: 'Şebnem Ferah', g: 'Rock' }, { n: 'Mavi Gri', g: 'Rock' }, { n: 'Yüksek Sadakat', g: 'Rock' },
+            { n: 'Athena', g: 'Rock' }, { n: 'Gripin', g: 'Rock' }, { n: 'Model', g: 'Rock' },
+            { n: 'Pentagram', g: 'Rock' }, { n: 'Haluk Levent', g: 'Rock' }, { n: 'Madrigal', g: 'Rock' },
+            { n: 'Hayko Cepkin', g: 'Rock' }, { n: 'Kurban', g: 'Rock' }, { n: 'Zakkum', g: 'Rock' },
+            { n: 'Redd', g: 'Rock' }, { n: 'Flört', g: 'Rock' }, { n: 'Ogün Sanlısoy', g: 'Rock' },
+
+            // INDIE / ALTERNATIF
+            { n: 'MANiFEST', g: 'Indie' }, { n: 'Lana Del Rey', g: 'Indie' }, { n: 'Arctic Monkeys', g: 'Indie' }, 
+            { n: 'The Neighbourhood', g: 'Indie' }, { n: 'Yüzyüzeyken Konuşuruz', g: 'Indie' }, { n: 'Dolu Kadehi Ters Tut', g: 'Indie' }, 
+            { n: 'Melike Şahin', g: 'Indie' }, { n: 'Cigarettes After Sex', g: 'Indie' }, { n: 'Mitski', g: 'Indie' },
+            { n: 'Kalben', g: 'Indie' }, { n: 'Can Bonomo', g: 'Indie' }, { n: 'Büyük Ev Ablukada', g: 'Indie' },
+            { n: 'Nova Norda', g: 'Indie' }, { n: 'Sena Şener', g: 'Indie' }, { n: 'Evdeki Saat', g: 'Indie' },
+            { n: 'Dedublüman', g: 'Indie' }, { n: 'Kaan Tangöze', g: 'Indie' }, { n: 'Son Feci Bisiklet', g: 'Indie' },
+            { n: 'Nilipek.', g: 'Indie' }, { n: 'Gaye Su Akyol', g: 'Indie' }, { n: 'Jakuzi', g: 'Indie' },
+            { n: 'Bozkır', g: 'Indie' }, { n: 'Perdenin Ardındakiler', g: 'Indie' }, { n: 'Bağzıları', g: 'Indie' },
+
+            // GLOBAL
+            { n: 'The Weeknd', g: 'Global' }, { n: 'Taylor Swift', g: 'Global' }, { n: 'Dua Lipa', g: 'Global' },
+            { n: 'Harry Styles', g: 'Global' }, { n: 'Billie Eilish', g: 'Global' }, { n: 'Rihanna', g: 'Global' },
+            { n: 'Ariana Grande', g: 'Global' }, { n: 'Drake', g: 'Global' }, { n: 'Travis Scott', g: 'Global' },
+            { n: 'Doja Cat', g: 'Global' }, { n: 'Olivia Rodrigo', g: 'Global' }, { n: 'Justin Bieber', g: 'Global' },
+            { n: 'Ed Sheeran', g: 'Global' }, { n: 'Beyoncé', g: 'Global' }, { n: 'Bruno Mars', g: 'Global' },
+            { n: 'Coldplay', g: 'Global' }, { n: 'Adele', g: 'Global' }, { n: 'Katy Perry', g: 'Global' },
+            { n: 'Kendrick Lamar', g: 'Global' }, { n: 'Post Malone', g: 'Global' }, { n: 'Lady Gaga', g: 'Global' }, { n: 'Britney Spears', g: 'Global' }, { n: 'Selena Gomez', g: 'Global' },
+
+            // K-POP
+            { n: 'NewJeans', g: 'K-Pop' }, { n: 'Blackpink', g: 'K-Pop' }, { n: 'BTS', g: 'K-Pop' },
+            { n: 'IVE', g: 'K-Pop' }, { n: 'Twice', g: 'K-Pop' }, { n: 'Stray Kids', g: 'K-Pop' },
+            { n: 'Fifty Fifty', g: 'K-Pop' }, { n: 'Red Velvet', g: 'K-Pop' }, { n: 'Enhypen', g: 'K-Pop' },
+            { n: 'Aespa', g: 'K-Pop' }, { n: 'LE SSERAFIM', g: 'K-Pop' }, { n: 'ITZY', g: 'K-Pop' },
+            { n: 'TXT', g: 'K-Pop' }, { n: 'EXO', g: 'K-Pop' }, { n: 'Seventeen', g: 'K-Pop' },
+            { n: '(G)I-DLE', g: 'K-Pop' }, { n: 'Mamamoo', g: 'K-Pop' }, { n: 'NCT', g: 'K-Pop' }
+        ];
+
+        const genres = ['TR Pop', 'Arabesk', 'Rap', 'Rock', 'Indie', 'Global', 'K-Pop'];
+        let selected = new Set();
+        let currentFilter = 'Tümü';
+        let searchQuery = "";
+
+        function initFilters() {
+            const nav = document.getElementById('filters');
+            nav.innerHTML = `<button class="filter-btn active" onclick="setFilter('Tümü')">Tümü</button>`;
+            genres.forEach(g => {
+                nav.innerHTML += `<button class="filter-btn" onclick="setFilter('${g}')">${g}</button>`;
+            });
+        }
+
+        function setFilter(g) {
+            currentFilter = g;
+            document.querySelectorAll('.filter-btn').forEach(b => {
+                b.classList.toggle('active', b.innerText === g);
+            });
+            render();
+        }
+
+        function handleSearch() {
+            searchQuery = document.getElementById('search-input').value.toLowerCase();
+            render();
+        }
+
+        function render() {
+            const grid = document.getElementById('grid');
+            grid.innerHTML = "";
+            library.forEach(a => {
+                const matchesFilter = currentFilter === 'Tümü' || a.g === currentFilter;
+                const matchesSearch = a.n.toLowerCase().includes(searchQuery);
+
+                if (matchesFilter && matchesSearch) {
+                    const item = document.createElement('div');
+                    item.className = `artist-item ${selected.has(a.n) ? 'selected' : ''}`;
+                    item.innerText = a.n;
+                    item.onclick = () => {
+                        if (selected.has(a.n)) selected.delete(a.n);
+                        else selected.add(a.n);
+                        document.getElementById('stat').innerText = `${selected.size} Seçildi`;
+                        document.getElementById('go-btn').disabled = selected.size < 3;
+                        render();
+                    };
+                    grid.appendChild(item);
+                }
+            });
+        }
+
+        function process() {
+            document.getElementById('main-view').style.display = 'none';
+            document.getElementById('result-view').style.display = 'block';
+
+            const selectedList = Array.from(selected);
+            const totalCount = selectedList.length;
+
+            // 1. TÜR SAYMA (Hangi türden kaç tane?)
+            const counts = {};
+            selectedList.forEach(name => {
+                const artist = library.find(x => x.n === name);
+                if (artist) counts[artist.g] = (counts[artist.g] || 0) + 1;
+            });
+
+            // 2. ÇEŞİTLİLİK ANALİZİ (Kaç farklı tür var?)
+            const uniqueGenres = Object.keys(counts);
+            const genreCount = uniqueGenres.length;
+
+            // 3. EN ÇOK SEÇİLENİ BUL
+            let maxCount = 0;
+            let dominantGenre = "";
+            for (const g in counts) {
+                if (counts[g] > maxCount) {
+                    maxCount = counts[g];
+                    dominantGenre = g;
+                }
+            }
+
+            // --- MATEMATİKSEL KARAR MEKANİZMASI ---
+            let finalKey = "";
+
+            // EĞER: Seçilenlerin %60'ından fazlası TEK BİR TÜR değilse (Dağılım varsa)
+            // VEYA: En az 3 farklı türden sanatçı seçilmişse
+            // O zaman "Renkli Karma" çıkar.
+            const dominanceRatio = maxCount / totalCount;
+
+            if (totalCount > 10) {
+                finalKey = "Harmonist"; // Çok fazla seçim
+            } else if (dominanceRatio < 0.6 || genreCount >= 3) {
+                finalKey = "Karma"; // Türler arası geçiş çoksa (Örn: Arabesk + K-Pop)
+            } else {
+                finalKey = dominantGenre; // Bir tür bariz çoğunluktaysa (%60+)
+            }
+
+            // 4. VERİ HARİTASI (Mood Map)
+            const map = {
+                'TR Pop': { t: "İkonik Star", d: "Sen tam bir ikonik star aurasına sahipsin! Işıltın ve bitmek bilmeyen enerjin girdiğin her ortamı anında domine ediyor. Sezen Aksu’nun o derin, melankolik ruhunu Tarkan’ın sahne karizmasıyla birleştiriyorsun. Duygularını en uçlarda yaşamaktan korkmayan, her ayrılığı bir hit parçaya, her mutluluğu bir dans pistine çeviren o büyüleyici ana karaktersin.", c: "#ffc8dd", i: "pop.png" },
+                'Arabesk': { t: "Derin Ruh", d: "Duyguların o kadar saf ve yoğun ki, adeta bir derin ruh yansımasısın. Hayatı tüm gerçekliğiyle, acısıyla ve tatlısıyla en derinden hissetmeyi tercih ediyorsun. Senin için 'yaşamak' sadece nefes almak değil, hissetmektir. İçtenliğin ve samimiyetin en büyük gücün; insanların ruhuna dokunan o melankolik ama bir o kadar da dirençli duruşun seni eşsiz kılıyor.", c: "#cdb4db", i: "arabesk.png" },
+                'Rap': { t: "Modern Rebel", d: "Sokağın ritmi ve özgürlüğün sesi senin damarlarında akıyor, tam bir modern rebel'sın! Hızın, zekan ve sisteme karşı dik duruşunla kendi kurallarını kendin yazıyorsun. Sözlerin keskin, vizyonun net. Hayatın karmaşası içinde kendi yolunu çizen, adaleti ve dürüstlüğü her şeyin üstünde tutan, ritmi asla kaçırmayan bir fırtına gibisin.", c: "#bde0fe", i: "https://images.pexels.com/photos/164745/pexels-photo-164745.jpeg?auto=compress&cs=tinysrgb&w=600" },
+                'Rock': { t: "Özgür Ruh", d: "Asla kalıplara sığmayan, kuralları yıkan özgür bir ruhsun. Güçlü duruşun, dürüstlüğün ve hayata karşı sergilediğin o cesur tavır seni çevrende bir figür haline getiriyor. İçindeki o bitmek bilmeyen fırtına, her notada bir protestoya, her ritimde bir özgürlük arayışına dönüşüyor. Sen, en gürültülü anlarda bile kendi sessiz şarkısını söyleyebilen gerçek bir efsanesin.", c: "#a2d2ff", i: "https://images.pexels.com/photos/1763075/pexels-photo-1763075.jpeg?auto=compress&cs=tinysrgb&w=600" },
+                'Indie': { t: "Dreamy Visionary", d: "Senin dünyan adeta özenle küratörlüğü yapılmış bir Pinterest panosu gibi. Estetik anlayışın ve özgünlüğün ruhunun en derin katmanlarında gizli. Her detayı sanatla görüyor, popüler olandan ziyade 'niş' ve anlamlı olanın peşinden gidiyorsun. Sen bir dreamy visionary'sin; sakinliğin içinde büyük fırtınalar koparan, retro bir ruhla geleceği düşleyen bir sanat eserisin.", c: "#e9edc9", i: "https://images.pexels.com/photos/167092/pexels-photo-167092.jpeg?auto=compress&cs=tinysrgb&w=600" },
+                'K-Pop': { t: "Neon Estetik", d: "Mükemmeliyetçi, inanılmaz enerjik ve bir o kadar da ikonik bir neon estetik! Senin auran etrafına neşe, renk ve bitmek bilmeyen bir disiplin saçıyor. Her hareketin senkronize, her tavrın bir sahne şovu kadar etkileyici. Hayatı bir müzik klibi tadında yaşayan, görselliği ve yeteneği kusursuz bir uyumla sunan o parlak yıldız sensin.", c: "#ffafcc", i: "https://images.pexels.com/photos/1190297/pexels-photo-1190297.jpeg?auto=compress&cs=tinysrgb&w=600" },
+                'Global': { t: "World Citizen", d: "Sen bir it-person aurasına sahip gerçek bir world citizen'sın. Sınırların ötesini gören vizyonun ve evrensel zevklerinle trendleri takip etmiyor, bizzat onları yaratıyorsun. Her kültüre adapte olabilen ama kendi özgün stilinden asla ödün vermeyen, dünyanın her yerinde 'evinde' hisseden o sofistike ve karizmatik lidersin.", c: "#ffd1dc", i: "https://images.pexels.com/photos/2240771/pexels-photo-2240771.jpeg?auto=compress&cs=tinysrgb&w=600" },
+                'Karma': { t: "Renkli Karma", d: "Zevklerin o kadar zengin ve çeşitli ki, sen tam bir denge ustasısın. Farklı türlerin ve zıt kutupların muazzam uyumu seni sen yapıyor. Ne sadece popun enerjisine ne de sadece rockın sertliğine hapsoluyorsun; sen hepsinin en güzel yanlarını bir araya getiren Renkli bir Karma'sın. Bu heterojen yapı, senin hayata karşı ne kadar esnek ve zengin bir bakış açısına sahip olduğunu gösteriyor.", c: "linear-gradient(45deg, #ffafcc, #bde0fe)", i: "karma.png" },
+                'Harmonist': { t: "Evrensel Harmonist 🌌", d: "Vay canına! Onlarca farklı sanatçıyı ve türü tek bir ruha sığdırabilmek tam bir müzik gurmeliği işi. Sen evrensel bir harmonist'sin. Auran, evrendeki tüm renklerin ve seslerin kusursuz bir galaksi gibi birleşmesinden oluşuyor. Seninle müzik konuşmak bir yolculuğa çıkmak gibi; her notada yeni bir dünya keşfeden, sınırları olmayan bir sanat tutkunusun.", c: "linear-gradient(45deg, #ffafcc, #bde0fe, #cdb4db)", i: "https://images.pexels.com/photos/1105666/pexels-photo-1105666.jpeg?auto=compress&cs=tinysrgb&w=600" }
+            };
+
+            const final = map[finalKey] || map['Karma'];
+
+            document.getElementById('res-title').innerText = final.t;
+            document.getElementById('res-desc').innerText = final.d;
+            document.getElementById('aura').style.background = final.c;
+            document.getElementById('mood-img').src = final.i;
+        }
+        initFilters();
+        render();
+    </script>
+</body>
+</html>
